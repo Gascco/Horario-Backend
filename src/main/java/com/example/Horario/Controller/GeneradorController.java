@@ -14,6 +14,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/generador")
@@ -34,15 +35,19 @@ public class GeneradorController {
 
     private final String PYTHON_API_URL = "http://localhost:5000/generar-horario";
 
-    @PostMapping("/iniciar")
-    public ResponseEntity<?> generarHorarioAutomatico() {
+    @PostMapping("/iniciar/{idSeccion}")
+    public ResponseEntity<?> generarHorarioAutomatico(@PathVariable Long idSeccion) {
         try {
-            List<CargaAcademica> cargas = cargaAcademicaService.listarTodas();
+
+            List<CargaAcademica> cargasDeLaSeccion = cargaAcademicaService.listarTodas().stream()
+                    .filter(c -> c.getSeccion() != null && c.getSeccion().getIdSeccion().equals(idSeccion))
+                    .collect(Collectors.toList());
+
             List<BloqueHorario> bloques = bloqueHorarioService.listarTodas();
             List<Aula> aulas = aulaService.listarTodas();
 
             Map<String, Object> payloadParaPython = new HashMap<>();
-            payloadParaPython.put("cargasAcademicas", cargas);
+            payloadParaPython.put("cargasAcademicas", cargasDeLaSeccion);
             payloadParaPython.put("bloquesHorarios", bloques);
             payloadParaPython.put("aulas", aulas);
 
@@ -55,6 +60,7 @@ public class GeneradorController {
             return ResponseEntity.ok(response.getBody());
 
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error al comunicarse con el motor de Python: " + e.getMessage());
         }

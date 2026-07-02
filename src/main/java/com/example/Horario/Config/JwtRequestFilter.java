@@ -28,6 +28,17 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
+        final String path = request.getRequestURI();
+
+        if (path.startsWith("/api/auth/") ||
+                path.startsWith("/api/horarios/") ||
+                path.startsWith("/api/sesiones/") ||
+                path.startsWith("/api/generador/")) {
+
+            chain.doFilter(request, response);
+            return;
+        }
+
         final String authorizationHeader = request.getHeader("Authorization");
 
         String username = null;
@@ -38,7 +49,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             try {
                 username = jwtUtil.extractUsername(jwt);
             } catch (Exception e) {
-                System.out.println("Error extrayendo el JWT: " + e.getMessage());
+                System.err.println("Error al extraer JWT: " + e.getMessage());
             }
         }
 

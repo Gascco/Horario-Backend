@@ -4,6 +4,7 @@ import com.example.Horario.Entity.Usuario;
 import com.example.Horario.Repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,16 +21,15 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con el email: " + email));
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        if (!usuario.getEstado()) {
-            throw new UsernameNotFoundException("El usuario está inactivo.");
-        }
+        String rol = usuario.getRol();
+        String autoridadFinal = rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
 
-        return new org.springframework.security.core.userdetails.User(
+        return new User(
                 usuario.getEmail(),
                 usuario.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority(usuario.getRol()))
+                Collections.singletonList(new SimpleGrantedAuthority(autoridadFinal))
         );
     }
 }

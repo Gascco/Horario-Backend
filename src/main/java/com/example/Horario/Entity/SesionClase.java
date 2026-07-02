@@ -1,5 +1,6 @@
 package com.example.Horario.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,6 +13,7 @@ public class SesionClase {
 
     @ManyToOne
     @JoinColumn(name = "id_horario", nullable = false)
+    @JsonIgnoreProperties({"sesiones"})
     private Horario horario;
 
     @ManyToOne
