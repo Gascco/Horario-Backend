@@ -23,6 +23,10 @@ public class Horario {
     @Column(name = "fecha_generacion")
     private LocalDateTime fechaGeneracion;
 
+    @ManyToOne
+    @JoinColumn(name = "id_seccion")
+    private Seccion seccion;
+
     public Horario() {
         this.fechaGeneracion = LocalDateTime.now();
     }
@@ -58,5 +62,12 @@ public class Horario {
     }
     public void setFechaGeneracion(LocalDateTime fechaGeneracion) {
         this.fechaGeneracion = fechaGeneracion;
+    }
+
+    public Seccion getSeccion() {
+        return seccion;
+    }
+    public void setSeccion(Seccion seccion) {
+        this.seccion = seccion;
     }
 }
